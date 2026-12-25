@@ -13,7 +13,7 @@ def build():
         dd, t = path_dist(X, Y, smooth(pts)); rim += e*(np.exp(-(dd/1.3)**2)*.75+np.exp(-dd/5)*.20)*N.sstep(0, .08, t)*N.sstep(1, .92, t)*(.45+1.1*N.sstep(-.3, .4, N.fbm(x/22, y/22, 9, o=5, seed=14)))
     ed = N.ridged(X/60, Y/60, 2, o=8, gain=.6, seed=30); c = c*(.82+.5*N.sstep(.45, .85, ed))[..., None]*np.float32([.92, .58, .55])
     hot = np.exp(-np.hypot(x-232, y-465)/150)[..., None]; c += rim[..., None]*(lin([1, .36, .10])*(1-hot)+lin([1, .74, .42])*hot)*.7
-    bl.card('nebuleuse', c, d+cv2.GaussianBlur(rim, (0, 0), 5)*.6)
+    bl.card('nebuleuse', c, d+cv2.GaussianBlur(rim, (0, 0), 5*TS)*.6)
     for i, (px, py, r, l) in enumerate([(209, 335, 6, (.3, -.9)), (316, 522, 14, (-.6, .75)), (327, 528, 4, (-.6, .75))]):
         X = bl.sph_tex(px, py, r, 512); q = N.ridged(X[2]*4, X[3]*4, X[4]*4, o=6, seed=i); e = N.sstep(.25, 1., X[2]*l[0]+X[3]*l[1])[..., None]
         bl.planet(f'astre{i}', px, py, r, lin([.95, .72, .6])*e**1.6*(.5+q[..., None])+.004, q, (*l, .4), bump=.06, relief=.5, z=2.5)

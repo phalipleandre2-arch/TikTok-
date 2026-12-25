@@ -3,7 +3,7 @@
 import os, numpy as np, cv2
 W, H, D = 9., 16., 30.
 PW, PH = 490., 871.
-SP = os.environ.get('COSMOS_WORK', '/tmp/claude-0/s/604201108533/scratchpad')
+SP = os.environ.get('COSMOS_WORK', os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))), 'cosmos_travail'))     # dossier de travail : images de référence et rendus
 OUT = os.environ.get('COSMOS_OUT', SP+'/out')
 RES = int(os.environ.get('COSMOS_W', '1080'))
 U = W/PW                       # 1 px de vignette en unités 3D
@@ -36,7 +36,7 @@ def lin(c): c = np.asarray(c, np.float32); return np.where(c <= .04045, c/12.92,
 def srgb(c): c = np.clip(c, 0, 1); return np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)
 
 # --- cartes : toile de 1.5x le cadre
-M = 1.5; TW = 1536; TH = int(TW*16/9)
+M = 1.5; TS = 1 if RES <= 1080 else 2; TW = 1536*TS; TH = int(TW*16/9)
 def grid():
     """coordonnées vignette (px) de chaque texel de la toile"""
     x = ((np.arange(TW)+.5)/TW-.5)*M*PW+PW/2; y = ((np.arange(TH)+.5)/TH-.5)*M*PH+PH/2

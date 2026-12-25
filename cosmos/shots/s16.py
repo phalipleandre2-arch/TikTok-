@@ -8,8 +8,8 @@ def build():
     R = np.random.default_rng(12); cen = []
     for k in range(120):          # couronne de cumulus : lobes serrés près du soleil, plus rares au loin
         a = R.uniform(0, 2*np.pi); e = R.random()**.8; ra = 62+e*(112+26*np.sin(a*3+1)+22*np.sin(a*7)); cen.append((C[0]+np.cos(a)*ra, C[1]+np.sin(a)*ra*1.06-6, -e*70+R.uniform(-8, 8), R.uniform(12, 24)*(1.05-.2*e)))
-    H, m, light = cumulus(x, y, cen, 3); sh = light(C[0]-x, C[1]-y, .55, .16, 1.7); far = N.sstep(95, 215, r); hz = cv2.GaussianBlur(c, (0, 0), 12/float(x[0, 1]-x[0, 0]))
-    col = hz*(3.*sh)[..., None]*(1-.25*far)[..., None]+lin([1, .62, .2])*(np.exp(-r/52)*sh*1.1)[..., None]; k = (m*(1-.42*far))[..., None]; c = c*(1-k)+col*k
+    H, m, light = cumulus(x, y, cen, 3); sh = light(C[0]-x, C[1]-y, .45, .10, .5); far = N.sstep(95, 215, r); hz = cv2.GaussianBlur(c, (0, 0), 12/float(x[0, 1]-x[0, 0]))
+    col = hz*(2.7*sh)[..., None]*(1-.25*far)[..., None]+lin([1, .62, .2])*(np.exp(-r/52)*sh*.7)[..., None]; k = (m*(1-.42*far))[..., None]; c = c*(1-k)+col*k
     bq = N.fbm(x/55, y/55, 5, o=6, seed=13); c += lin([.95, .5, .10])*(m*N.sstep(.08, .32, bq)*np.exp(-r/110)*sh)[..., None]*.55
     bl.card('nuages', c, d*.5+m*(H-H.min())*.012)
     X = bl.sph_tex(150, 163, 45, 1024); q = N.ridged(X[2]*4, X[3]*4, X[4]*4, o=8, seed=4); w1, w2 = N.worley(X[2]*7, X[3]*7, X[4]*7, 4); cr = np.exp(-((w1-.32)/.06)**2)

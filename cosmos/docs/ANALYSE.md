@@ -24,6 +24,6 @@
 | S18 | 538-557 | 17,93 s | Étoile blanche rayonnante, astre à liseré | dérive lente | crème et or, fondu au noir |
 | Fin | 558-677 | 18,60 s | Logo, barre animée, champ de recherche et pseudo | fixe | fond bleu nuit |
 
-Le brief citait 15 séquences ; la vidéo contient 18 plans et l'écran de fin. Le filigrane TikTok incrusté dans les plans n'est pas reproduit.
+Le brief citait 15 séquences ; la vidéo contient 18 plans et l'écran de fin. Le filigrane et l'écran de fin de l'original ne sont pas repris dans la version livrée.
 
 Procédé par élément : planètes, lunes et rochers en maillages ; nébuleuses et nuages en toiles à relief ; étoiles, amas, anneau et galaxies en particules 3D.

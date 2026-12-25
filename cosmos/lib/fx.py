@@ -11,7 +11,7 @@ def _splat(bufs, x0, y0, x1, y1, s, c):
             r = s[i]; m = r*2.6+1
             ax = x0[i]; ay = y0[i]; dx = x1[i]-ax; dy = y1[i]-ay; L2 = dx*dx+dy*dy
             xa = int(max(min(ax, ax+dx)-m, 0)); xb = int(min(max(ax, ax+dx)+m+1, w)); ya = int(max(min(ay, ay+dy)-m, 0)); yb = int(min(max(ay, ay+dy)+m+1, h))
-            if xa >= xb or ya >= yb or L2 > 4e6: continue
+            if xa >= xb or ya >= yb or L2 > 1.6e7: continue
             q = -.5/(r*r); e = 1./(1+np.sqrt(L2)/(r*2.5))     # énergie conservée le long de la traînée
             for y in range(ya, yb):
                 for x in range(xa, xb):

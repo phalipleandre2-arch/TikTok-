@@ -12,7 +12,7 @@ def build():
     ring = np.exp(-((r-.93+wob)/.022)**2)*(.5+.5*np.cos(a-.5))**1.5*2.2+np.exp(-((r-.965)/.02)**2)*.45+np.exp(-((r-.84-wob*1.6)/.03)**2)*(.5+.5*np.cos(a+2.2))**2*.35
     col = ring[..., None]*(lin([1, .72, .85])*N.sstep(-.4, .4, X)[..., None]+lin([.45, .7, 1])*N.sstep(.4, -.4, X)[..., None])+lin([.05, .10, .2])*(1+r[..., None]**4*2)
     st_ = N.sstep(.72, .8, N.fbm(X*30, Y*10, 0, o=3, seed=7)+.45*N.sstep(.6, .9, r)*(Y < 0)); col += st_[..., None]*lin([.3, .6, 1])*.6
-    bl.planet('verre', *C, col, squash=1.22, z=1); 
+    bl.planet('verre', *C, col, squash=1.22, z=2.6); 
     for i, (px, py, pr) in enumerate([(372, 157, 8), (462, 735, 26), (35, 862, 9)]):
         x, y, X, Y, Z = bl.sph_tex(px, py, pr, 256); r = np.hypot(X, Y); e = np.exp(-((r-.93)/.05)**2)*(.6+.4*np.cos(np.arctan2(Y, X)-1.))*.12
         bl.planet(f'bulle{i}', px, py, pr, e[..., None]*np.float32([.8, .85, 1])+.002, z=3)

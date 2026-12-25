@@ -11,6 +11,8 @@ def reset(cam, n, spp=12, lights=False):
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
     c.samples = spp; c.use_denoising = lights; c.max_bounces = 2; c.diffuse_bounces = 1; c.transparent_max_bounces = 24
     c.use_adaptive_sampling = lights; c.adaptive_threshold = .03
+    if TS > 1:          # 4K : 4 fois plus de pixels, donc moins d'échantillons par pixel
+        c.samples = max(4, spp//2); c.adaptive_threshold = .06; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'FAST'
     c.pixel_filter_type = 'BLACKMAN_HARRIS'
     s.render.resolution_x = RES; s.render.resolution_y = RES*16//9; s.render.fps = 30; s.frame_start = 0; s.frame_end = n-1
     s.render.film_transparent = True; s.render.use_persistent_data = True
@@ -96,7 +98,7 @@ def card(name, col, depth=None, z=0., gain=1., alpha=None, n=220, height=None, L
 
 def sph_tex(cx, cy, r, n=1536, over=1.0):
     """points de l'hémisphère visible : renvoie x,y vignette et normales"""
-    g = (np.arange(n)+.5)/n*2-1; x, y = np.meshgrid(g, -g); q = x*x+y*y
+    n = int(n*(1 if TS == 1 else 1.6)); g = (np.arange(n)+.5)/n*2-1; x, y = np.meshgrid(g, -g); q = x*x+y*y
     s = np.sqrt(np.maximum(q, 1e-9)); lim = .999; k = np.where(s > lim, lim/s, 1.); X, Y = x*k, y*k
     return cx+X*r, cy-Y*r, X.astype(np.float32), Y.astype(np.float32), np.sqrt(1-X*X-Y*Y).astype(np.float32)
 
