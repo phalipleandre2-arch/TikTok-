@@ -11,7 +11,7 @@ def reset(cam, n, spp=12, lights=False):
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
     c.samples = spp; c.use_denoising = lights; c.max_bounces = 2; c.diffuse_bounces = 1; c.transparent_max_bounces = 24
     c.use_adaptive_sampling = lights; c.adaptive_threshold = .03
-    if TS > 1:          # 4K : 4 fois plus de pixels, donc moins d'échantillons par pixel
+    if TS > 1 or os.environ.get('COSMOS_RAPIDE'):          # 4K : 4 fois plus de pixels, donc moins d'échantillons par pixel
         c.samples = max(4, spp//2); c.adaptive_threshold = .06; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'FAST'
     c.pixel_filter_type = 'BLACKMAN_HARRIS'
     s.render.resolution_x = RES; s.render.resolution_y = RES*16//9; s.render.fps = 30; s.frame_start = 0; s.frame_end = n-1
