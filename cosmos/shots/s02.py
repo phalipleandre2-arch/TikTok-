@@ -68,7 +68,7 @@ def comp(f, a=None):
             k = ka if i < 3 else inn
             if k <= 0: continue
             def at(t, q): g = rot(t)*4; m = np.array([[np.cos(g), -np.sin(g)], [np.sin(g), np.cos(g)]]); q = q@m.T; return cx(t)+q[:, 0]*rad(t), cy(t)+q[:, 1]*rad(t)
-            x0, y0 = at(max(t-.12, 0), p-tg*L*.5); x1, y1 = at(t, p+tg*L*.5); R_ = rad(t); dn = (62/R_)**.35 if i != 3 else (62/R_)**.2; splat2(fr if i < 5 else o, x0, y0, x1, y1, r*R_*(1+max(t-15, 0)*.12), c*k*dn*(2.1, 1.5, 1.1, 1.25, .55, .25)[i])
+            x0, y0 = at(max(t-.12, 0), p-tg*L*.5); x1, y1 = at(t, p+tg*L*.5); R_ = rad(t); dn = (62/R_)**.35 if i != 3 else (62/R_)**.2; splat2(fr if i < 5 else o, x0, y0, x1, y1, r*R_*(1+max(t-15, 0)*.12)*(.62, .6, .6, .6, .55, 1)[i], c*k*dn*(3.6, 2.7, 2.1, 1.9, 1.5, .13)[i])
         x1, y1 = bpos(t); x0, y0 = bpos(max(t-.75, 0)-(.0 if t > .75 else 0)); dx, dy = x1-x0, y1-y0; m = np.hypot(dx, dy)+1e-3; mn = np.maximum(7./m, 1) if t < 12 else np.ones_like(m)
         z = np.clip((rad(t)/62)**.3, 1, 2.2); splat2(o, x1-dx*mn, y1-dy*mn, x1, y1, BLU[:, 3]*z*.55, BC*(BLU[:, 4]*2.4*ka*(np.arange(len(BLU)) % 5 > 1))[:, None])
         for x, y, k in ((317, 185, .045), (110, 1050, .09)):
@@ -79,6 +79,6 @@ def comp(f, a=None):
         cl_ = cld(t)[0]; o += (np.exp(-np.abs((X-cl_[0])/62)**4)*np.exp(-np.abs(Y-cl_[1])/170)*.055*kb)[..., None]*lin([.95, .55, .15])
         phaseB(fr, t, kb)
         q = np.exp(-(((X-c1[0]+10)/200)**2+((Y-c1[1]+60)/75)**2)); o *= 1-.0*q[..., None]
-    ink = N.fbm(X/30, Y/60+t*.02, t*.05, o=5, seed=9)[..., None]; o += heat(fr*(1+.5*ink))
+    ink = N.fbm(X/14, Y/22+t*.02, t*.05, o=6, gain=.6, seed=9)[..., None]; o += heat(fr*np.clip(1+1.5*ink, .15, 3))
     zs = 1+.012*(t-20); u, v = 245+(st[:, 0]-245)*(1+(zs-1)*st[:, 3]), 440+(st[:, 1]-440)*(1+(zs-1)*st[:, 3]); splat2(o, u-.6*max(t-34, 0)*.8, v, u, v+.4*max(t-34, 0)*.4, .35+st[:, 2]*2., sc*((.12+st[:, 2]*2.6)*(.05+.95*kb))[:, None])
     o = fx.bloom(o, (.14, .11, .08, .045)); return fx.finish(o, sat=1.12)

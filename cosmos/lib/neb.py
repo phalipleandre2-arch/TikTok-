@@ -45,14 +45,18 @@ def _zbuf(S, x0, y0, st, H):
                 if d > 0:
                     z = Z+d**.5*st
                     if z > H[j, k]: H[j, k] = z
-def cumulus(x, y, cen, seed=0, n1=16, n2=12, k1=.46, k2=.42):
+def cumulus(x, y, cen, seed=0, n1=16, n2=12, k1=.46, k2=.42, fine=1., warp=0.):
     """vrai cumulus : grosses sphères -> bourgeons -> petits bourgeons ; rend (relief px, masque, éclairage(lx, ly))"""
     R = np.random.default_rng(seed); L = [np.asarray(cen, np.float64)]
     for n, k in ((n1, k1), (n2, k2), (7, .42), (6, .45)):
         p = L[-1]; v = R.normal(0, 1, (len(p), n, 3)); v[..., 2] = np.abs(v[..., 2]); v /= np.linalg.norm(v, axis=-1)[..., None]; r = p[:, None, 3]*k*R.uniform(.55, 1.15, (len(p), n)); c = p[:, None, :3]+v*p[:, None, 3:4]*.88
         L.append(np.concatenate([c, r[..., None]], -1).reshape(-1, 4))
-    st = float(x[0, 1]-x[0, 0]); H = np.full(x.shape, -999., np.float64); _zbuf(np.concatenate(L), float(x[0, 0]), float(y[0, 0]), st, H); m = (H > -900).astype(np.float32); lo = H[H > -900].min(); H = np.where(m > 0, H, lo).astype(np.float32); H = H+m*(1.5*N.fbm(x/5, y/5, 1., o=7, gain=.6, seed=seed+70)+2.4*N.ridged(x/16, y/16, 2., o=7, gain=.58, seed=seed+71)).astype(np.float32)
+    st = float(x[0, 1]-x[0, 0]); H = np.full(x.shape, -999., np.float64); _zbuf(np.concatenate(L), float(x[0, 0]), float(y[0, 0]), st, H); m = (H > -900).astype(np.float32); lo = H[H > -900].min(); H = np.where(m > 0, H, lo).astype(np.float32); 
+    if warp:            # déformation turbulente : les lobes deviennent des volutes de fumée
+        wx = (N.fbm(x/26, y/26, 3., o=7, gain=.55, seed=seed+80)*warp*2.2/st).astype(np.float32); wy = (N.fbm(x/26, y/26, 9., o=7, gain=.55, seed=seed+81)*warp*2.2/st).astype(np.float32)
+        jj, ii = np.meshgrid(np.arange(x.shape[1], dtype=np.float32), np.arange(x.shape[0], dtype=np.float32)); H = cv2.remap(H, jj+wx, ii+wy, 1, borderMode=1); m = cv2.remap(m, jj+wx, ii+wy, 1, borderMode=1)
+    H = H+fine*m*(1.5*N.fbm(x/5, y/5, 1., o=7, gain=.6, seed=seed+70)+2.4*N.ridged(x/16, y/16, 2., o=7, gain=.58, seed=seed+71)).astype(np.float32)
     def light(lx, ly, lz=.45, amb=.2, soft=.8):
         h = cv2.GaussianBlur(H, (0, 0), soft/st); gx, gy = cv2.Sobel(h, 5, 1, 0)/8/st, cv2.Sobel(h, 5, 0, 1)/8/st; q = np.sqrt(1+gx*gx+gy*gy); l = np.sqrt(lx*lx+ly*ly+1e-6); e = np.sqrt(1+lz*lz)
-        d = np.clip(((-(gx*lx+gy*ly)/l+lz)/q/e+.42)/1.42, 0, 1)**1.35; ao = np.clip((h-cv2.GaussianBlur(h, (0, 0), 7/st))/9+.62, .12, 1.15)*np.clip((h-cv2.GaussianBlur(h, (0, 0), 1.6/st))/1.6+.85, .35, 1.3); return (amb+(1-amb)*d)*ao
+        d = np.clip(((-(gx*lx+gy*ly)/l+lz)/q/e+.42)/1.42, 0, 1)**1.35; ao = np.clip((h-cv2.GaussianBlur(h, (0, 0), 7/st))/9+.62, .12, 1.15)*np.clip((h-cv2.GaussianBlur(h, (0, 0), 1.6/st))/1.6*fine+1-.15*fine, .35, 1.3); return (amb+(1-amb)*d)*ao
     m = cv2.GaussianBlur(m, (0, 0), 3.2/st); m = N.sstep(.18, .85, m+.22*N.fbm(x/7, y/7, 4., o=6, seed=seed+72)*(m > .02)).astype(np.float32); return H, m, light

@@ -13,9 +13,9 @@ def build():
     x, y = grid(); R = np.random.default_rng(6); path = np.array(smooth([(15, 125), (75, 175), (130, 205), (150, 270), (138, 340), (150, 400)], 200)); cen = []
     for k in range(75):
         t = R.random(); p = path[int(t*199)]; w = 30*(1-t)+9; cen.append((p[0]+R.normal(0, w), p[1]+R.normal(0, w*.6), R.uniform(-14, 14), R.uniform(8, 19)*(1.05-.45*t)))
-    H, m, light = cumulus(x, y, cen, 4); al = m*np.clip(.75+.9*N.fbm(x/30, y/30, 3, o=5, seed=9), .25, .97); sh = light(265-x, 292-y, .25, .10); lt = N.sstep(-50, 70, x-105)[..., None]
+    H, m, light = cumulus(x, y, cen, 4, fine=.6, warp=7); m = cv2.GaussianBlur(m, (0, 0), 2.2*TS); al = m*np.clip(.72+1.3*N.fbm(x/30, y/30, 3, o=5, seed=9), .25, .97); sh = light(265-x, 292-y, .3, .08, 1.); lt = N.sstep(-50, 70, x-105)[..., None]
     fc = (lin([.95, .55, .30])*lt+lin([.24, .15, .10])*(1-lt))*(1.15*sh**1.3)[..., None]; bl.card('fumee', fc, m*(H-H.min())*.014, z=1.5, alpha=al)
-    H, m, light = cumulus(x, y, [(372+R.normal(0, 13), 183+R.normal(0, 13), R.uniform(-6, 6), R.uniform(5, 10)) for k in range(12)], 5); bl.card('fumee2', lin([.20, .34, .36])*(light(-1, .8, .3, .15)**1.3)[..., None], m*.6, z=2, alpha=m*.92)
+    H, m, light = cumulus(x, y, [(372+R.normal(0, 13), 183+R.normal(0, 13), R.uniform(-6, 6), R.uniform(5, 10)) for k in range(12)], 5, fine=.5, warp=5); bl.card('fumee2', lin([.20, .34, .36])*(light(-1, .8, .3, .15)**1.3)[..., None], m*.6, z=2, alpha=m*.92)
     for i, (px, py, r, z) in enumerate([(257, 68, 40, 6), (261, 190, 17.5, 11), (267, 237, 4.2, 13)]):
         X = bl.sph_tex(px, py, r, 800); h = N.ridged(X[2]*4, X[3]*4, X[4]*4, o=8, seed=i+4); rr = np.hypot(X[2], X[3]); e = (N.sstep(.3, 1.02, rr)**2*N.sstep(.5, -.9, X[3]-X[2]*.2))[..., None]
         bl.planet(f'lune{i}', px, py, r, lin([.55, .80, .85])*e*(.35+h[..., None])*.8+lin([.02, .045, .055])*(.5+h[..., None]), h, (.1, -.6, .5), relief=.5, bump=.05, z=z, spin=(0, 5, 0))

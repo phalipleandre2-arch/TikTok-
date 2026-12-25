@@ -18,11 +18,11 @@ def build():
     c = c+(hot*N.sstep(0, .12, ta)*(1-.25*N.sstep(.4, .7, v)))[..., None]*col+web[..., None]*lin([.95, .6, .95])
     bl.card('decor', c, d+side*1.2, height=rel*side+v*.5*np.exp(-(ds/55)**2), L=(.7, .3, .5), relief=.35, bump=.5, ref=.5)
     # rocher sombre et sphère : vraie géométrie éclairée par le croissant
-    m = bl.rockmat('roche', (.045, .016, .05), .45, 5, .8); bl.rock('masse', 200, 210, 80, 1.5, 21, sub=6, amp=.42, stretch=(1, 1.05, .8), mat=m, spin=(0, 4, 0))
+    m = bl.rockmat('roche', (.045, .016, .05), .45, 5, .8); bl.rock('masse', 200, 210, 80, 1.5, 21, sub=7, amp=.45, rough=.9, stretch=(1, 1.05, .8), mat=m, spin=(0, 4, 0))
     X = bl.sph_tex(240, 745, 74, 1024); q = N.ridged(X[2]*5, X[3]*5, X[4]*5, o=8, seed=3); e = N.sstep(.35, 1.02, X[3]*.95+X[2]*.15)[..., None]
     pc = lin([.95, .7, .9])*e**1.6*3.2+lin([.6, .1, .5])*(N.sstep(.75, 1, np.hypot(X[2], X[3]))*N.sstep(-.7, .4, X[2]))[..., None]*.6+lin([.10, .03, .12])*.5
-    bl.planet('sphere', 240, 745, 74, pc*(.4+q[..., None]*1.3), q, (.2, .9, .4), relief=.7, bump=.06, z=1.2, pw=1.2); bl.halo('sph_h', 240, 745, 74, lin([.9, .4, .9]), (.1, 1), .03, gain=.7, z=1.2, power=2)
-    bl.sun((.8, .5, .1), (1, .5, .9), 3.5); bl.sun((-.3, .9, .2), (1, .1, .3), 1.); return s
+    bl.planet('sphere', 240, 745, 74, pc*(.4+q[..., None]*1.3), q, (.2, .9, .4), relief=.7, bump=.06, z=2.8, pw=1.2); bl.halo('sph_h', 240, 745, 74, lin([.9, .4, .9]), (.1, 1), .03, gain=.7, z=2.8, power=2)
+    bl.sun((.92, .12, -.38), (1, .5, .9), 5., .25); bl.sun((-.25, .95, -.15), (1, .08, .22), 3., .3); bl.sun((.3, .2, .9), (.45, .3, 1), .35, .5); return s
 st = fx.stars(260, 5, lum=(.03, .6), tint=((1, .8, 1), (.8, .7, 1)))
 def _emb():
     r = np.random.default_rng(8); n = 260; X = r.normal(120, 45, n); Y = r.uniform(80, 860, n); z = r.uniform(0, 9, n); q = r.random(n)**14

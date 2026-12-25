@@ -7,7 +7,7 @@ def build():
     s = bl.reset(cam, 22, 14, True); x, y = grid()
     g = (*guide(428, 5, [(215, 45, 120), (330, 60, 60), (205, 170, 78), (290, 160, 30), (140, 260, 45), (175, 285, 38), (110, 600, 30), (100, 740, 60), (230, 733, 18)]), -120, 18)
     c, d, n = nebula(0, warp=9, k=.32, scale=60, seed=5, local=.2, sharp=.5, g=g, dz=1.5); q = N.fbm(x/36, y/36, 1, o=8, seed=8)
-    R = np.random.default_rng(2); Hc, m, light = cumulus(x, y, [(np.interp(t, [0, .3, .65, 1], [268, 262, 268, 292])+R.normal(0, 13), 300+t*290, R.uniform(-15, 5), R.uniform(16, 30)*(1-.55*t**4)) for t in R.random(34)], 7); sh = light(.7, -.5, .8, .42, 2.)
+    R = np.random.default_rng(2); Hc, m, light = cumulus(x, y, [(np.interp(t, [0, .3, .65, 1], [268, 262, 268, 292])+R.normal(0, 13), 300+t*290, R.uniform(-15, 5), R.uniform(16, 30)*(1-.55*t**4)) for t in R.random(34)], 7, fine=.5, warp=6); m = cv2.GaussianBlur(m, (0, 0), 2.5*TS); sh = light(.7, -.5, .8, .42, 1.4)
     c = c*(1-m[..., None]*.8)+(lin([.80, .66, .95])*(1-N.sstep(330, 430, y))[..., None]+lin([1, .97, 1])*N.sstep(330, 430, y)[..., None]*1.5)*(m*.8*sh)[..., None]*1.15
     r = np.hypot(x-300, (y-470)*.8); c += (lin([0, .40, .95])*np.exp(-(r/150)**2)[..., None])*.35+lin([0, .02, .06])*.5
     bl.card('ciel', c, d+m*.6-6)
