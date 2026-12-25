@@ -34,7 +34,7 @@ def montee(d, lo=300, hi=7000):       # souffle dont le filtre s'ouvre, fait par
     f = 110*2**(u**1.6*2); s = np.sin(2*np.pi*np.cumsum(f)/SR)*.18+np.sin(2*np.pi*np.cumsum(f*1.5)/SR)*.10; return (o*1.4+s[:, None])*(u**2.1)[:, None]*np.minimum((d-t)/.03, 1)[:, None]
 def braam(m, d=3.2):
     t = t_(d); e = np.minimum(t/.05, 1)*np.exp(-t*.95); o = 0
-    for q in (-9, 0, 8, 3): f = hz(m)*2**(q/1200); o = o+sum(np.sin(2*np.pi*f*h*t+R.random()*6)/h**.75*np.exp(-f*h/(350+1700*np.exp(-t*1.6))) for h in range(1, 26))
+    for q in (-9, 0, 8, 3): f = hz(m)*2**(q/1200); o = o+sum(np.sin(2*np.pi*f*h*t+R.random()*6)/h**.75*np.exp(-f*h/(600+3600*np.exp(-t*1.5))) for h in range(1, 26))
     return np.tanh(o*.5)*e
 # --- 1. le noir (mesures 1-2)
 pose('bas', 0, np.sin(2*np.pi*hz(26)*t_(5.4))*env(int(5.4*SR), 1.2, .8), .20); pose('esp', 0, nappe([38, 45, 57], 5.6, 260, 900, 1.2, .8), .55)
@@ -63,19 +63,21 @@ for k in range(24):
 # --- 4. le trou noir (9-11)
 G = 19.2; pose('sec', G, impact(5), .72); pose('esp', G, impact(4), .30)
 for i, (b, ac) in enumerate([(26, [38, 45, 50, 53, 57, 62]), (22, [34, 46, 50, 53, 58, 62]), (26, [38, 45, 50, 57, 62, 65])]):
-    t0 = G+i*BAR; dd = BAR+.8 if i < 2 else 1.9; pose('sec', t0, braam(b+12, 2.6), .30 if i < 2 else .20); pose('esp', t0, braam(b+24, 2.4), .13); pose('esp', t0, nappe(ac+[ac[-1]+12], dd, 2600, 1700, .05, .7), .85)
+    t0 = G+i*BAR; dd = BAR+.8 if i < 2 else 1.9; pose('sec', t0, braam(b+12, 2.6), .30 if i < 2 else .20); pose('esp', t0, braam(b+24, 2.4), .13); pose('esp', t0, nappe(ac+[ac[-1]+12], dd, 5200, 3000, .05, .7), .85)
     for k in range(8 if i < 2 else 4):
         x = np.tanh(2.2*np.sin(2*np.pi*hz(b+12)*t_(.27)))*env(int(.27*SR), .006, .08); pose('bas', t0+k*B/2, x, .24)
     for k in range(4 if i < 2 else 2): pose('bas', t0+k*B, coup(44, 170, .5, 6.5), .72)
     for k in ((1, 3) if i < 2 else (1,)): n = R.standard_normal((int(.45*SR), 2)); pose('esp', t0+k*B, bp(n, 250, 5000)*np.exp(-t_(.45)*11)[:len(n), None], .16)
-    for k in range(16 if i < 2 else 8): m = [62, 69, 74, 77, 81, 77, 74, 69][k % 8]+(0 if i != 1 else [0, 1, 0, 0, 1, 0, 0, 1][k % 8]); pose('sec' if k % 2 else 'esp', t0+k*B/4, pince(m, 5200, .4), .12, .8*np.sin(k*2.4))
+    for k in range(16 if i < 2 else 8): m = [62, 69, 74, 77, 81, 77, 74, 69][k % 8]+(0 if i != 1 else [0, 1, 0, 0, 1, 0, 0, 1][k % 8]); pose('sec' if k % 2 else 'esp', t0+k*B/4, pince(m, 9000, .4), .22, .8*np.sin(k*2.4))
 x = montee(1.4, 6000, 200); pose('esp', 24.6, x, .20); pose('esp', 25.55, cloche(86, 4), .20); pose('esp', 25.55, cloche(81, 4), .08, .4)
+for k in range(16):       # souffle rythmé, donne de l'air au troisième acte
+    n = R.standard_normal((int(.09*SR), 2)); pose('esp', G+k*B/2+B/4, hp(n, 6000)*np.exp(-t_(.09)*45)[:len(n), None], .07, .35*(-1)**k)
 # --- mixage : réverbération longue, compression au rythme de la grosse caisse, limiteur doux
 n = int(3.6*SR); t = np.arange(n)/SR; ir = R.standard_normal((n, 2))*np.exp(-t*1.9)[:, None]; ir = hp(lp(ir, 5200, 1), 180); ir[:int(.018*SR)] = 0; ir /= np.sqrt((ir**2).sum(0))
 rv = np.stack([signal.fftconvolve(L['esp'][:, c]+.12*L['sec'][:, c], ir[:, c])[:len(L['esp'])] for c in (0, 1)], 1)
 du = np.ones(len(rv))
 for a in [4.8+BAR+k*B for k in range(16)]+[G+k*B for k in range(10)]: i = int(a*SR); q = np.arange(int(.42*SR))/SR; du[i:i+len(q)] = np.minimum(du[i:i+len(q)], 1-.45*np.exp(-q*8))
-o = (L['esp']*.75+rv*.62+L['sec'])*du[:, None]+L['bas']; o = hp(o, 26)[:N]; q = np.arange(N)/SR; o *= (1-.0*q)[:, None]
+o = (L['esp']*.75+rv*.62+L['sec'])*du[:, None]+L['bas']; o = hp(o, 26)[:N]; o = o+1.0*hp(o, 1500, 1)+.8*hp(o, 6000, 1); q = np.arange(N)/SR; o *= (1-.0*q)[:, None]
 o[int(19.06*SR):int(19.2*SR)] *= np.linspace(1, .05, int(19.2*SR)-int(19.06*SR))[:, None]**.7
 o *= np.minimum(1, (T-q)/.5)[:, None]; o = np.tanh(o/np.percentile(np.abs(o), 99.7)*.95); o *= .89/np.abs(o).max(); wavfile.write(sys.argv[1], SR, (o*32767).astype(np.int16))
 for a, b in ((0, 4.8), (4.8, 9.6), (9.6, 16.8), (16.8, 19.05), (19.2, 24), (25.6, 26.4)): print(a, b, 'dB', round(20*np.log10(np.sqrt((o[int(a*SR):int(b*SR)]**2).mean())), 1))
