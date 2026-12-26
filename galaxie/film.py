@@ -68,8 +68,8 @@ def image(f):
     elif f < 574: o = gal(f)
     elif f < 579: k = s(573, 579, f); o = gal(f)*(1-k)+tn(f)*k
     else: o = tn(f)
-    if 568 <= f < 615:       # éblouissement : culmine sur le temps fort (576) puis se dissipe
-        v = 5.*np.exp(-(576-f)/2.2) if f < 576 else 5.*np.exp(-(f-576)/5.5)*s(615, 595, f); y, x = np.mgrid[-1:1:H*1j, -1:1:W*1j].astype(F); o = o+(v*np.exp(-(x*x*.32+y*y)*1.1))[..., None]*np.float32([1, .84, .62])
+    if 562 <= f < 615:       # éblouissement : culmine sur le temps fort (576) puis se dissipe
+        v = 5.*np.exp(-(576-f)/1.9)*s(562, 575, f) if f < 576 else 5.*np.exp(-(f-576)/5.5)*s(615, 595, f); y, x = np.mgrid[-1:1:H*1j, -1:1:W*1j].astype(F); o = o+(v*np.exp(-(x*x*.32+y*y)*1.1))[..., None]*np.float32([1, .84, .62])
     if f >= 774: k = s(774, 786, f); o = eclat(o, W/2, H/2, (1, .80, .56), 2.2, .5*k, .25*k, .15)       # l'étincelle revient : la boucle recommence
     return finition(o, 1.25, f=f)
 if __name__ == '__main__':
